@@ -1,53 +1,38 @@
 package io.universe.utilities.conversion;
 
-import java.io.*;
+import dev.matrixlab.webp4j.WebPCodec;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.nio.file.Files;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.imageio.ImageIO;
 import org.apache.commons.io.FilenameUtils;
 import org.jboss.logging.Logger;
 
 public class Webp {
 
-    private static final org.jboss.logging.Logger LOGGER = Logger.getLogger(Webp.class);
+    private static final Logger LOGGER = Logger.getLogger(Webp.class);
 
     private static final Pattern pattern = Pattern.compile("jpe?g|png|jpeg");
 
+    private static final float QUALITY = 80f;
+
     private static void convertToWebP(File imageFile, File targetFile) {
-        Process process;
         try {
-            int quality = 80;
-            process = new ProcessBuilder(
-                            "cwebp",
-                            "-q",
-                            String.valueOf(quality),
-                            imageFile.getAbsolutePath(),
-                            "-o",
-                            targetFile.getAbsolutePath())
-                    .start();
-            process.waitFor(10, TimeUnit.SECONDS);
-            if (process.exitValue() == 0) {
-                // Success
-                printProcessOutput(process.getInputStream(), System.out);
-            } else {
-                printProcessOutput(process.getErrorStream(), System.err);
+            BufferedImage image = ImageIO.read(imageFile);
+            if (image == null) {
+                LOGGER.error("File is not a readable image: " + imageFile.getName());
+                return;
             }
+            byte[] webpData = WebPCodec.encodeImage(image, QUALITY);
+            Files.write(targetFile.toPath(), webpData);
             if (!imageFile.delete()) {
                 LOGGER.info("Failed to delete file " + imageFile.getName());
             }
         } catch (Exception error) {
-            LOGGER.error("Failed to start process" + error);
-        }
-    }
-
-    private static void printProcessOutput(InputStream inputStream, PrintStream output) throws IOException {
-        try (InputStreamReader isr = new InputStreamReader(inputStream);
-                BufferedReader bufferedReader = new BufferedReader(isr)) {
-            String line;
-            while ((line = bufferedReader.readLine()) != null) {
-                output.println(line);
-            }
+            LOGGER.error("Failed to convert " + imageFile.getName() + " to WebP", error);
         }
     }
 

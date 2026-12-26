@@ -3,35 +3,28 @@ package io.universe;
 import io.quarkus.runtime.Quarkus;
 import io.quarkus.runtime.QuarkusApplication;
 import io.quarkus.runtime.annotations.QuarkusMain;
-import io.universe.services.ScheduledTaskService;
+
 import java.io.File;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
-/**
- * The Main class serves as the entry point for the Quarkus application.
- * It contains an inner class MyApp that implements the QuarkusApplication interface.
- * The application reads configuration properties to determine the directories
- * for work and library. If the specified directories exist and are valid,
- * it prints their paths; otherwise, it prints an error message.
- */
 @QuarkusMain
 public class Main {
-    public static void main(String... args) {
-        Quarkus.run(MyApp.class, args);
+    static void main(String... args) {
+        Quarkus.run(Watcher.class, args);
     }
 
-    public static class MyApp implements QuarkusApplication {
+    public static class Watcher implements QuarkusApplication {
 
-        private static final Logger LOGGER = Logger.getLogger(ScheduledTaskService.class);
+        private static final Logger LOGGER = Logger.getLogger(Watcher.class);
 
-        @ConfigProperty(name = "work.directory", defaultValue = "/work")
+        @ConfigProperty(name = "work.directory", defaultValue = "./work")
         String workDirectory;
 
-        @ConfigProperty(name = "library.directory", defaultValue = "/library")
+        @ConfigProperty(name = "library.directory", defaultValue = "./library")
         String libraryDirectory;
 
-        @ConfigProperty(name = "watch.directory", defaultValue = "/watch")
+        @ConfigProperty(name = "watch.directory", defaultValue = "./watch")
         String watchDirectory;
 
         @Override
